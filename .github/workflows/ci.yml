@@ -22,8 +22,11 @@ jobs:
         with:
           global-json-file: global.json
 
+      # On a fresh runner the first restore of a 2+ tool manifest mixes up commands
+      # between packages; a second run succeeds. Drop the retry once
+      # https://github.com/dotnet/sdk/issues/53783 is fixed.
       - name: Restore tools
-        run: dotnet tool restore
+        run: dotnet tool restore || dotnet tool restore
 
       - name: Restore
         run: dotnet restore Krelis.slnx
