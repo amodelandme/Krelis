@@ -8,6 +8,10 @@
 • Reject Unnecessary Complexity: Keep solutions lean and purposeful. Avoid over-engineering, premature abstractions, or bloated dependencies that do not directly serve the current requirement.
 • Prioritize Aesthetics: Craft clean, readable, well-structured code. Ensure user interfaces feel modern, cohesive, and inviting.
 
+## Project Blueprint
+
+`docs/Double-Entry Ledger Architecture & Product Blueprint.md`
+
 ## Build conventions
 
 ### Layout
