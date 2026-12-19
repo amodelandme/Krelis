@@ -484,3 +484,6 @@ $RECYCLE.BIN/
 # Local skill backups (dated snapshots, not part of the repo)
 .agents/skills-backup-*/
 .agents/removed-*/
+
+# Claude Code per-user settings
+.claude/settings.local.json
