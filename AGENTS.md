@@ -45,6 +45,7 @@ Do not add a project without an ADR.
 ### Tools
 
 - Local tools only, pinned in `.config/dotnet-tools.json` via `dotnet tool install --local`. On a repo without a manifest, the SDK creates `dotnet-tools.json` at the root: move it into `.config/`. Fresh clones and CI run `dotnet tool restore`. Never rely on a global tool.
+- With an empty tool cache, the first `dotnet tool restore` can fail with `The command "<x>" ... is not contained in the package` (dotnet/sdk#53783). Run it a second time; it succeeds once the cache is warm. CI retries for the same reason.
 
 ### Aspire (AppHost)
 
