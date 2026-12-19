@@ -1,0 +1,10 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Krelis.Api/Krelis.Api.csproj" />
+    <Project Path="src/Krelis.AppHost/Krelis.AppHost.csproj" />
+    <Project Path="src/Krelis.Application/Krelis.Application.csproj" />
+    <Project Path="src/Krelis.Client/Krelis.Client.csproj" />
+    <Project Path="src/Krelis.Domain/Krelis.Domain.csproj" />
+    <Project Path="src/Krelis.Infrastructure/Krelis.Infrastructure.csproj" />
+  </Folder>
+</Solution>

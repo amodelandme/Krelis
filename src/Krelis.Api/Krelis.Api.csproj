@@ -1,0 +1,6 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+  <ItemGroup>
+    <ProjectReference Include="..\Krelis.Application\Krelis.Application.csproj" />
+    <ProjectReference Include="..\Krelis.Infrastructure\Krelis.Infrastructure.csproj" />
+  </ItemGroup>
+</Project>

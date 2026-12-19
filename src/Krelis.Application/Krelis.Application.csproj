@@ -1,0 +1,5 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <ProjectReference Include="..\Krelis.Domain\Krelis.Domain.csproj" />
+  </ItemGroup>
+</Project>
