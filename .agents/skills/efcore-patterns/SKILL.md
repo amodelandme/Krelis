@@ -16,6 +16,7 @@ These rules exist because the ledger is append-only, multi-tenant (RLS) and lock
 
 ## Append-only (ADR-013, ADR-014)
 
+- Use the protected posting function for every new Journal, including Reversals and Hold posts. Never insert directly into `journals` or `journal_lines`. The function updates Posted Balances. Avoid a second tracked write or stale balance reads.
 - Never write `Update`, `Remove`, `ExecuteUpdate` or `ExecuteDelete` against journals, journal lines or audit rows. The app role has no UPDATE/DELETE grant, so it fails at runtime anyway.
 - A correction is a new reversal journal, never an edit.
 - Only `account_balances` (and state rows such as holds and outbox) are ever updated, and only inside the posting transaction.
@@ -33,12 +34,13 @@ Run it first thing inside every transaction. Never concatenate the tenant ID int
 
 ## Posting transaction (ADR-008)
 
-Lock every affected balance row in ascending account ID before building the journal:
+Follow the blueprint lock order. The following abbreviated example assumes a valid new request and shows the transaction boundary. Acquire the Tenant lock, check Periods in a separate statement and lock any applicable Hold before the ordered balance locks.
 
 ```csharp
 await using var tx = await db.Database.BeginTransactionAsync(ct);
 await SetTenantAsync(db, tenantId, ct);
 
+// ... lock Tenant, check Periods, lock any Hold ...
 var balances = await db.AccountBalances
     .FromSql($"""
         SELECT * FROM account_balances
@@ -46,9 +48,11 @@ var balances = await db.AccountBalances
         ORDER BY account_id
         FOR UPDATE
         """)
-    .ToListAsync(ct);          // tracked: mutate, then SaveChangesAsync
+    .AsNoTracking()
+    .ToListAsync(ct);
 
-// ... build JournalEntry, check rules, add journal + lines + idempotency record + outbox row ...
+// ... take Posted Time, build and validate the complete Journal ...
+// ... call the posting function on this transaction, then stage idempotency and outbox rows ...
 
 await db.SaveChangesAsync(ct);
 await tx.CommitAsync(ct);      // no catch/rollback needed: disposing an uncommitted tx rolls back
@@ -67,7 +71,7 @@ await tx.CommitAsync(ct);      // no catch/rollback needed: disposing an uncommi
 ## Migrations
 
 - Create migrations with `dotnet ef migrations add`. Remove only unapplied ones with `dotnet ef migrations remove`. Never delete or rename an applied migration file.
-- Add schema objects EF cannot model with `migrationBuilder.Sql(...)` in `Up()`, each with a matching `Down()`: RLS policies, the deferred balance trigger, GRANT/REVOKE, the security-definer API-key lookup function.
+- Add schema objects EF cannot model with `migrationBuilder.Sql(...)` in `Up()`, each with a matching `Down()`: RLS policies, the deferred balance trigger, GRANT/REVOKE, the protected posting function and the security-definer API-key lookup function.
 - Migrations run as the migration role, never as the app role (ADR-013).
 - Local runs: use Aspire's EF Core migrations integration. Aspire's API changes between major versions, so read the current page at aspire.dev (integrations → Entity Framework Core → Apply migrations) before writing AppHost code. Do not hand-roll a migration worker from memory.
 - Deployment: a migration bundle (`dotnet ef migrations bundle`) or an idempotent script (`dotnet ef migrations script --idempotent`).

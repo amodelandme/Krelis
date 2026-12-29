@@ -42,7 +42,7 @@ Red flags:
 - Asserting on call counts/order
 - Test breaks when refactoring without behavior change
 - Test name describes HOW not WHAT
-- Verifying through external means instead of interface
+- Querying storage when the requirement only concerns public retrieval. When database permissions or committed state are themselves promised, test them directly with the correct role.
 
 ```typescript
 // BAD: Bypasses interface to verify

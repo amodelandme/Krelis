@@ -1,5 +1,22 @@
 # Krelis agent guide
 
+## Workflow and approvals
+
+José approves each specification, then the complete ticket set once. Agents handle approved tickets in dependency order. Return changes to behavior, architecture, public contracts, material cost or risk to José. **Every merge requires José’s explicit approval** after passing checks and independent review. Keep publication, production access and destructive operations separately authorized.
+
+For every material claim ask **What defective implementation could still pass this test?** Turn reproducible defects into executable checks immediately.
+
+Use the repository copies under `.agents/skills/` even when similarly named plugin skills exist. Read the relevant SKILL.md directly if needed. The local workflow also governs supporting skills. No plugin is required. Follow [roles, approvals and reporting](docs/agents/workflow.md) and [verification and corrections](docs/agents/verification.md). Keep learning records outside this repository.
+
+| Task | Primary skill | Read selectively |
+| --- | --- | --- |
+| Resolve a requirement | grill-and-learn | [Guide](docs/grilling-guide.md), [glossary](GLOSSARY.md), [domain conventions](docs/agents/domain.md), relevant [ADRs](docs/adr/) |
+| Prepare delivery | to-spec, to-tickets | [Blueprint and manifest](docs/Double-Entry%20Ledger%20Architecture%20%26%20Product%20Blueprint.md), [invariants](docs/invariants.md), [tracker](docs/agents/issue-tracker.md) |
+| Implement or diagnose | implement, diagnosing-bugs | Approved ticket, affected source and tests, [CI](.github/workflows/ci.yml) |
+| Evaluate a revision | code-review | Accepted rules, actual diff and independently reproduced evidence |
+
+Written ADRs take precedence over the blueprint. Surface contradictions before changing affected behavior. A historical handoff is context only.
+
 ## Core Principles
 
 • Build from First Principles: Approach every task like a senior engineer. Break problems down to their fundamental truths before writing code.
