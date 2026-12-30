@@ -10,17 +10,30 @@ The independent reviewer challenges both behavior and evidence. CI repeats check
 
 ## Session 1 · Design and prepare
 
-1. Use `grill-and-learn` for unresolved requirements. Read only relevant sources from the project map. Capture the decision, simpler alternative, failure example, exclusion and what would change the decision. Keep private teaching notes separate.
-2. Use `to-spec` to consolidate accepted behavior and [acceptance evidence](verification.md). Ask for approval of the spec. Conflicting requirements stay open until resolved.
+1. Check the [capability map](../Double-Entry%20Ledger%20Architecture%20%26%20Product%20Blueprint.md#adrs-by-capability) and [decision register](../adr/README.md). Explain the outcome when accepted rules already settle it. Use `grill-and-learn` for unresolved requirements. Read only relevant sources from the project map. Capture the decision, simpler alternative, failure example, exclusion and what would change the decision. Keep private teaching notes separate.
+2. Use `to-spec` and the [migration steps](#controlled-requirement-migration) to consolidate accepted behavior and [acceptance evidence](verification.md). Ask for approval of the spec. Conflicting requirements stay open until resolved.
 3. Use `to-tickets` to present one reviewable breakdown with coverage and dependencies. The owner approves the set once. Record the approved scope, revision and decision in the authorized work record. A material change to scope, risk or acceptance criteria goes back for a decision. Unchanged tickets do not need individual approval.
 
 Keep these stages together when practical. If context grows or a source becomes uncertain, checkpoint decisions, evidence examples, exclusions, source links and open questions. On resume recheck the sources and approvals. Never infer a decision from missing context.
 
 ### Specification dependencies
 
-Before generating each specification, compare its [manifest row](../Double-Entry%20Ledger%20Architecture%20%26%20Product%20Blueprint.md#spec-generation-manifest) with the [decision register](../Double-Entry%20Ledger%20Architecture%20%26%20Product%20Blueprint.md#candidate-adr-backlog), current ADRs and relevant invariants. Link every material rule to the applicable Accepted sources. Check the scope of each decision, follow Superseded links and keep Proposed and Deferred choices out of accepted requirements.
+| Status | Meaning for specifications |
+| --- | --- |
+| Proposed | Awaiting owner approval. Cannot supply a required rule. |
+| Accepted | Approved scope may guide specifications and implementation planning. Specification, ticket and merge approvals remain separate. |
+| Superseded | Replaced by a later decision. Follow the linked replacement and check its status. |
+| Deferred | Deliberately postponed. Exclude from current scope or resolve before proceeding if required. |
+
+Before generating each specification, compare its [manifest row](../specs/README.md) with the [decision register](../adr/README.md), current ADRs and relevant invariants. Link every material rule to the applicable Accepted sources. Check the scope of each decision, follow Superseded links and keep Proposed and Deferred choices out of accepted requirements.
 
 If a required decision is missing or unresolved, block that specification. If sources conflict, show the conflicting passages and affected work to the owner. Keep unrelated specifications moving. Recheck references after decisions change and before requesting specification approval.
+
+### Controlled requirement migration
+
+1. **Before drafting**, use the [input index](../specs/requirements.md#inputs-by-specification) for the manifest row. Check shared clauses and release tiers. Link to existing ADRs, glossary definitions and invariants instead of copying them. Treat unmatched behavior as a proposal. Put unresolved decisions and affected specs in the [manifest](../specs/README.md).
+2. **At specification review**, account for each relevant clause by feature ID or source heading and subject. Point to the draft rule and acceptance case, an existing authority, a later tier or an open decision. Show any omission or conflict to the owner. Keep the source through review.
+3. **After owner approval**, check the approved revision against that coverage before preparing tickets. For a shared clause, link each approved section alongside the input. Replace the clause with those links only after every affected spec covers it or the owner explicitly changes scope. Keep deferred clauses visible. Redirect incoming links, check the index and manifest, and report what moved and what remains. Remove the temporary file and its workflow references only when no inputs or incoming links remain.
 
 ## Session 2 · Build and review
 

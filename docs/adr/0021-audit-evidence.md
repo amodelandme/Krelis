@@ -107,7 +107,7 @@ The audit and observability specification owns the exact byte encoding and publi
 
 ## Review after v1
 
-Revisit all of [finding #18](../grilling-guide.md#finding-18) in a later Krelis release. Prioritize independent durable storage for security events so evidence can survive a primary audit store outage. Evaluate outage and recovery tests, observed evidence gaps, contention and operating cost. Reassess mandatory actions, emergency revocations, rejection handling, retries and alerting, Tenant and platform access, chain ordering and record format together. The release and storage technology remain open.
+Reassess the full audit evidence design after v1. Prioritize independent durable storage for security events so evidence can survive a primary audit store outage. Evaluate outage and recovery tests, observed evidence gaps, contention and operating cost. Reassess mandatory actions, emergency revocations, rejection handling, retries and alerting, Tenant and platform access, chain ordering and record format together. The release and storage technology remain open.
 
 ## Emergency suspension acceptance example
 
