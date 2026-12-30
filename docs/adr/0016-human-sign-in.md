@@ -181,4 +181,4 @@ A [downstream delivery outage](0019-event-delivery.md#notification-outages) neve
 
 ## Related decisions
 
-[Finding #19](../grilling-guide.md#finding-19) covers v1 human sign-in and onboarding. Provider selection and browser session architecture remain separate.
+See [ADR-017](0017-browser-sessions.md) for browser sessions and [ADR-018](0018-authorization-model.md) for authorization. Provider selection and machine credentials remain [open dependencies](../specs/README.md#open-dependencies).

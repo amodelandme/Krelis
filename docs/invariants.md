@@ -2,7 +2,7 @@
 
 [Money](#money-and-journals) · [Accounts](#accounts-and-balances) · [Holds](#holds) · [Reversals](#reversals) · [Periods](#time-and-periods) · [Posting](#posting-and-retries) · [Isolation](#isolation-and-audit) · [v1.5](#v15)
 
-These are v1 design requirements unless marked otherwise. Implementation and test coverage are unverified. Written ADRs take precedence over the [blueprint][bp]. A **candidate** number links to the backlog until its ADR exists. See the [glossary](../GLOSSARY.md) for terms.
+These are v1 design requirements unless marked otherwise. Implementation and test coverage are unverified. Written ADRs take precedence over the [blueprint][bp]. Check the [decision register](adr/README.md) for status. See the [glossary](../GLOSSARY.md) for terms.
 
 ## Money and Journals
 
@@ -10,16 +10,16 @@ These are v1 design requirements unless marked otherwise. Implementation and tes
 | --- | --- | --- |
 | Amount | Store whole `Int64` minor units and a known ISO 4217 code. Use the currency exponent only for parsing and display. | [ADR-004][4] |
 | JSON | Exchange every monetary amount and balance as a canonical integer string in Minor Units. Preserve sign and digits through both generated clients and the console. | [ADR-004][4] · [Cases](#canonical-json-cases) |
-| Arithmetic | Reject mixed currencies. Use exact wide sums and reject the whole posting if any final stored balance exceeds the symmetric range. Never wrap or use floating point. | [ADR-004][4] · [Blueprint][rules] |
+| Arithmetic | Reject mixed currencies. Use exact wide sums and reject the whole posting if any final stored balance exceeds the symmetric range. Never wrap or use floating point. | [ADR-004][4] |
 | Line | Each Line belongs to one Journal and one Posting Account. Amount > 0. Direction is Debit or Credit. | [ADR-005][5] · [F1][f1] |
 | Signs | Generate `signed_amount` in the database. Debits are positive and Credits negative for every Account type, including stored balances. | [ADR-005][5] |
-| Normal Side | API and console show Asset and Expense as debit-normal. Negate stored balances for Liability, Equity and Revenue. Preserve overdrafts. | [ADR-005][5] · [Blueprint][rules] |
+| Normal Side | API and console show Asset and Expense as debit-normal. Negate stored balances for Liability, Equity and Revenue. Preserve overdrafts. | [ADR-005][5] |
 | Currency | All Lines and their Posting Accounts share one currency per Journal. Separately balanced currency groups still cannot share a Journal. | [ADR-011][11] |
 | Size | Commit all 2–100 Lines of a Journal together or none. | [ADR-006][6] · [F1][f1] |
 | Balance | Debits equal Credits per Journal and currency. The factory rejects imbalance. A deferred database trigger checks again at commit. | [ADR-006][6] |
 | History | Preserve the posted Journal and its exact set of Lines. Never add, change or remove a Line after posting. | [ADR-013][13] · [ADR-014][14] |
 | Posting access | The application submits complete new Journals through the posting function. It cannot write directly to `journals` or `journal_lines`. | [ADR-013][13] |
-| Trial Balance | At any cutoff, total Debits equal total Credits within each Tenant and currency. | [ADR-006][6] · [Blueprint][rules] |
+| Trial Balance | At any cutoff, total Debits equal total Credits within each Tenant and currency. | [ADR-006][6] |
 
 ### Canonical JSON cases
 
@@ -82,8 +82,8 @@ If the input type excludes an invalid value, verify that restriction at construc
 | --- | --- | --- |
 | Tree | Only Summary Accounts group children. Each child has its parent’s type. Type, kind, currency and parent stay fixed in v1. | [ADR-029][29] |
 | Kind | Posting Accounts accept Lines in one fixed currency. Summary Accounts accept no Lines, have no currency and report separate totals per currency. | [ADR-029][29] · [ADR-011][11] |
-| Posted Balance | Replaying committed Lines must reproduce each stored Posted Balance exactly. | [Blueprint][rules] · [ADR-007][7] |
-| Available Balance | Start with Posted Balance on the Normal Side. Calculate reservations on demand. Subtract each Active Hold’s Reserved Remainder if posting it would decrease that Account’s balance. Never count a future increase. | [ADR-010][10] · [Blueprint][rules] |
+| Posted Balance | Replaying committed Lines must reproduce each stored Posted Balance exactly. | [ADR-007][7] |
+| Available Balance | Start with Posted Balance on the Normal Side. Calculate reservations on demand. Subtract each Active Hold’s Reserved Remainder if posting it would decrease that Account’s balance. Never count a future increase. | [ADR-010][10] · [ADR-007][7] |
 | Balance Rule | Under lock, check the resulting Available Balance only if a new Hold or the Net Effect of a Journal lowers it. Floors are unrestricted (`None`), zero (`NoOverdraft`) or −n (`OverdraftLimit(n)` with n strictly positive). | [ADR-029][29] |
 | Exceptions | Reversals and posts against existing Holds skip the Balance Rule. TenantAdmin changes are audited and apply prospectively. | [ADR-029][29] · [ADR-010][10] · [ADR-014][14] |
 | Frozen | Only Posting Accounts can freeze. Block ordinary Journals, new Holds and Hold posts. Allow Reversals, Void, expiry and unfreezing. | [ADR-029][29] |
@@ -161,13 +161,14 @@ Use distinct open USD Posting Accounts in the same Tenant with `NoOverdraft`, no
 - **Neither decreases.** Assert rejection specifically because there is nothing to reserve. Verify no Hold, reservation, Journal or Hold creation event persists. In a separate fixture the same Debit and Credit must succeed as an otherwise valid ordinary Journal.
 - **One or both decrease.** Verify one Pending Hold, unchanged Posted Balances and no Journal at creation. Each decreasing Account reserves $3,000, then $2,000, then zero. An increasing Account reserves zero throughout. The partial post creates exactly one Journal and leaves one shared $2,000 remainder. Void preserves that Journal and both Posted Balances.
 - **Both decrease.** After the partial post, reject a $2,001 draw even though each Account has $2,000 reserved. Verify both reservations remain intact. Separately repeat creation with only one Account at $2,999, trying each side in turn. Require a Balance Rule rejection and no reservation on either Account. At $3,000 on both sides creation must succeed.
+- **Two partial posts.** In a fresh Accounts Payable → Cash fixture, post $1,000 and then $500 against the same $3,000 Hold in separate transactions with distinct keys and references. Leave both posts non-final. From a fresh transaction verify two distinct immutable Journals linked to the same Hold, the first unchanged, $1,500 cumulatively posted and $1,500 still reserved on each Account. The Hold remains PartiallyPosted. A unique constraint on the Hold ID alone would reject the second Journal. See [ADR-010][10].
 
 ## Reversals
 
 | Check | Invariant | Source |
 | --- | --- | --- |
 | Full mirror | Link to the original Journal. Keep every Account, amount and currency. Swap every Direction. A balanced subset still fails. | [ADR-014][14] |
-| One per original | At most one Reversal may target a Journal, even concurrently. Enforce uniqueness on the original Journal reference. | [ADR-014][14] · [Blueprint][rules] |
+| One per original | At most one Reversal may target a Journal, even concurrently. Enforce uniqueness on the original Journal reference. | [ADR-014][14] |
 | No chains | Reject a target whose own `reverses_journal_id` is non-null. To correct a mistaken Reversal, post a new Journal. | [ADR-014][14] |
 | Permission | Require an Accountant and an audited reason. Allow Frozen Accounts and skip the Balance Rule even if an overdraft results. If **any** original Account is Closed, reject the entire Reversal or Correction with a specific Closed Account error. | [ADR-014][14] · [ADR-029][29] |
 | Effective Date | Keep the original date if its Period is Open. Otherwise use the first day of the earliest later Open month. Skip SoftClosed months. | [ADR-014][14] · [ADR-012][12] |
@@ -298,10 +299,10 @@ Test [ADR-008][8] against PostgreSQL with two independent transactions. Start fr
 | --- | --- | --- |
 | Tenant | Derive Tenant identity only from the authenticated principal. Every tenant-owned row belongs to one Tenant. Enforce isolation in queries and through row-level security with transaction-local Tenant context. | [Isolation][tenant] · [ADR-015][15] |
 | Ownership | Every link between Tenant-owned rows uses the referencing row’s own Tenant ID in a composite foreign key. | [ADR-015][15] · [Cases](#tenant-isolation-cases) |
-| Access | Deny by default. Apply the same Tenant and role policies to people and machines. Auditors get read-only, redacted access. Service access is limited by key scopes. | [F12][f12] · [Candidate 018][backlog] |
-| Sessions | Use same-origin, Secure, HttpOnly, SameSite=Strict cookies. Keep access and refresh tokens out of JavaScript. Every human role requires a passkey or password plus TOTP. Service API keys follow a separate policy. | [Trust boundaries][trust] · [F12][f12] · [ADR-016 cases](adr/0016-human-sign-in.md#acceptance-cases) · [Candidate 017][backlog] |
-| API keys | Show secrets once, store only hashes and compare in constant time. Enforce revocation on every node within 30 seconds. A failed normal audit append cannot block authorized [compromised key revocation](adr/0021-audit-evidence.md). Commit pending evidence with the revocation and reconcile exactly once per revocation ID. | [F12][f12] · [Proposed machine credentials under 016][backlog] |
-| Privacy | Use opaque references. Keep personal and cardholder data out of the ledger, including metadata. | [F6][f6] · [Summary][summary] · [Candidate 022][backlog] |
+| Access | Deny by default. Apply the same Tenant and role policies to people and machines. Auditors get read-only, redacted access. Service access is limited by key scopes. | [F12][f12] · [ADR-018](adr/0018-authorization-model.md) |
+| Sessions | Use same-origin, Secure, HttpOnly, SameSite=Strict cookies. Keep access and refresh tokens out of JavaScript. Every human role requires a passkey or password plus TOTP. Service API keys follow a separate policy. | [Trust boundaries][trust] · [F12][f12] · [ADR-016 cases](adr/0016-human-sign-in.md#acceptance-cases) · [ADR-017](adr/0017-browser-sessions.md) |
+| API keys | Show secrets once, store only hashes and compare in constant time. Enforce revocation on every node within 30 seconds. A failed normal audit append cannot block authorized [compromised key revocation](adr/0021-audit-evidence.md). Commit pending evidence with the revocation and reconcile exactly once per revocation ID. | [F12][f12] · [Open machine credential design][manifest] |
+| Privacy | Use opaque references. Keep personal and cardholder data out of the ledger, including metadata. | [F6][f6] · [Summary][summary] · [ADR-022](adr/0022-opaque-references.md) |
 | Reauthentication | Require an existing verified passkey or password plus TOTP afresh for each sensitive credential change, including recovery code regeneration. No reuse across actions or targets. Listing methods requires only an authenticated session. | [ADR-016 cases](adr/0016-human-sign-in.md#reauthentication-cases) |
 | Session renewal | After a successful routine sensitive credential change, reject every prior session for that user immediately across all nodes. Issue a fresh session only to the reauthenticated browser that made the change. | [ADR-016 cases](adr/0016-human-sign-in.md#session-renewal-cases) |
 | Initial enrollment | Require same-Tenant identity verification, administrator reauthentication and request matching. Only the initiating browser session may redeem approval once before 15 minutes elapse. Activate ordinary users only after verifying a complete method and committing activation with audit evidence. | [ADR-016 cases](adr/0016-human-sign-in.md#initial-enrollment-cases) |
@@ -345,7 +346,7 @@ For [ADR-015][15], inventory every relationship between Tenant-owned tables in t
 
 | Check | Planned invariant | Source |
 | --- | --- | --- |
-| Approval | Execute a flagged command unchanged only after a different user approves it. | [F12][f12] · [Candidate 020][backlog] |
+| Approval | Execute a flagged command unchanged only after a different user approves it. | [F12][f12] · [ADR-020](adr/0020-command-approval.md) |
 | FX | Use two linked, balanced Journals through clearing Accounts, one per currency. Preserve the caller’s rate, source and timestamp. | [ADR-011][11] · [F9][f9] |
 | Reconciliation | Staged statement Lines are immutable. Reimporting the same file has no effect. Post tolerated differences to the configured fee Account. Count each unmatched line in [exactly one aging bucket](#reconciliation-aging-cases). | [F8][f8] |
 | Evidence | Include each file’s SHA-256 and the audit chain head at export time. Retain financial records for at least seven years. | [F10][f10] · [ADR-021](adr/0021-audit-evidence.md) |
@@ -377,20 +378,19 @@ Require each sample ID exactly once across all buckets. When the 29-day line rea
 [19]: adr/0019-event-delivery.md
 [29]: adr/0029-account-structure-and-lifecycle.md
 [bp]: Double-Entry%20Ledger%20Architecture%20%26%20Product%20Blueprint.md
-[backlog]: Double-Entry%20Ledger%20Architecture%20%26%20Product%20Blueprint.md#candidate-adr-backlog
-[rules]: Double-Entry%20Ledger%20Architecture%20%26%20Product%20Blueprint.md#domain-and-invariant-glossary
-[events]: Double-Entry%20Ledger%20Architecture%20%26%20Product%20Blueprint.md#event-flow
-[pipe]: Double-Entry%20Ledger%20Architecture%20%26%20Product%20Blueprint.md#posting-pipeline
-[tenant]: Double-Entry%20Ledger%20Architecture%20%26%20Product%20Blueprint.md#tenant-isolation
-[trust]: Double-Entry%20Ledger%20Architecture%20%26%20Product%20Blueprint.md#trust-boundaries
+[manifest]: specs/README.md
+[events]: specs/requirements.md#event-flow
+[pipe]: specs/requirements.md#posting-pipeline
+[tenant]: specs/requirements.md#tenant-isolation
+[trust]: specs/requirements.md#trust-boundaries
 [summary]: Double-Entry%20Ledger%20Architecture%20%26%20Product%20Blueprint.md#executive-summary
-[f1]: Double-Entry%20Ledger%20Architecture%20%26%20Product%20Blueprint.md#f1-posting-engine-v1
-[f2]: Double-Entry%20Ledger%20Architecture%20%26%20Product%20Blueprint.md#f2-reversals-and-corrections-v1
-[f3]: Double-Entry%20Ledger%20Architecture%20%26%20Product%20Blueprint.md#f3-holds-with-multiple-partial-posts-v1
-[f6]: Double-Entry%20Ledger%20Architecture%20%26%20Product%20Blueprint.md#f6-external-references-and-metadata-v1-schemas-in-v15
-[f8]: Double-Entry%20Ledger%20Architecture%20%26%20Product%20Blueprint.md#f8-reconciliation-v15-split-matching-in-v2
-[f9]: Double-Entry%20Ledger%20Architecture%20%26%20Product%20Blueprint.md#f9-fx-and-multi-currency-v15-revaluation-in-v2
-[f10]: Double-Entry%20Ledger%20Architecture%20%26%20Product%20Blueprint.md#f10-exports-and-evidence-v15
-[f11]: Double-Entry%20Ledger%20Architecture%20%26%20Product%20Blueprint.md#f11-developer-ergonomics-v1
-[f12]: Double-Entry%20Ledger%20Architecture%20%26%20Product%20Blueprint.md#f12-authentication-authorization-and-maker-checker-v1-approvals-in-v15
+[f1]: specs/requirements.md#f1-posting-engine-v1
+[f2]: specs/requirements.md#f2-reversals-and-corrections-v1
+[f3]: specs/requirements.md#f3-holds-with-multiple-partial-posts-v1
+[f6]: specs/requirements.md#f6-external-references-and-metadata-v1-schemas-in-v15
+[f8]: specs/requirements.md#f8-reconciliation-v15-split-matching-in-v2
+[f9]: specs/requirements.md#f9-fx-and-multi-currency-v15-revaluation-in-v2
+[f10]: specs/requirements.md#f10-exports-and-evidence-v15
+[f11]: specs/requirements.md#f11-developer-ergonomics-v1
+[f12]: specs/requirements.md#f12-authentication-authorization-and-maker-checker-v1-approvals-in-v15
 [retention]: Double-Entry%20Ledger%20Architecture%20%26%20Product%20Blueprint.md#risks-and-open-items

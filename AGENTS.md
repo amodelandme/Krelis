@@ -10,8 +10,8 @@ Use the repository copies under `.agents/skills/` even when similarly named plug
 
 | Task | Primary skill | Read selectively |
 | --- | --- | --- |
-| Resolve a requirement | grill-and-learn | [Guide](docs/grilling-guide.md), [glossary](GLOSSARY.md), [domain conventions](docs/agents/domain.md), relevant [ADRs](docs/adr/) |
-| Prepare delivery | to-spec, to-tickets | [Blueprint and manifest](docs/Double-Entry%20Ledger%20Architecture%20%26%20Product%20Blueprint.md), [invariants](docs/invariants.md), [tracker](docs/agents/issue-tracker.md) |
+| Resolve a requirement | grill-and-learn | [Capability map](docs/Double-Entry%20Ledger%20Architecture%20%26%20Product%20Blueprint.md#adrs-by-capability), [glossary](GLOSSARY.md), [domain conventions](docs/agents/domain.md), relevant [ADRs](docs/adr/) |
+| Prepare delivery | to-spec, to-tickets | [Blueprint](docs/Double-Entry%20Ledger%20Architecture%20%26%20Product%20Blueprint.md), [manifest](docs/specs/README.md), [invariants](docs/invariants.md), [tracker](docs/agents/issue-tracker.md) |
 | Implement or diagnose | implement, diagnosing-bugs | Approved ticket, affected source and tests, [CI](.github/workflows/ci.yml) |
 | Evaluate a revision | code-review | Accepted rules, actual diff and independently reproduced evidence |
 

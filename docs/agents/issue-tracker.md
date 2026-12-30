@@ -2,7 +2,7 @@
 
 Issues and specs for this repo live as GitHub issues. Use the `gh` CLI for all operations.
 
-Use the blueprint manifest filename as the spec identifier in its GitHub issue title. Keep one authoritative spec body in the issue. Link child tickets to the spec and record the approved version. Local text is a draft until publication is authorized. Check for existing issues before creating any. A label or closed blocker alone never establishes owner approval.
+Use the filename from the [specification manifest](../specs/README.md) as the spec identifier in its GitHub issue title. Keep one authoritative spec body in the issue. Link child tickets to the spec and record the approved version. Local text is a draft until publication is authorized. Check for existing issues before creating any. A label or closed blocker alone never establishes owner approval.
 
 ## Conventions
 
