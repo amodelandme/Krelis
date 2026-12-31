@@ -2,7 +2,7 @@
 
 ## Workflow and approvals
 
-José approves each specification, then the complete ticket set once. Agents handle approved tickets in dependency order. Return changes to behavior, architecture, public contracts, material cost or risk to José. **Every merge requires José’s explicit approval** after passing checks and independent review. Keep publication, production access and destructive operations separately authorized.
+Human approves each specification, then the complete ticket set once. Agents handle approved tickets in dependency order. Return changes to behavior, architecture, public contracts, material cost or risk to Human. **Every merge requires Human's explicit approval** after passing checks and independent review. Keep publication, production access and destructive operations separately authorized.
 
 For every material claim ask **What defective implementation could still pass this test?** Turn reproducible defects into executable checks immediately.
 
@@ -46,7 +46,7 @@ Do not add a project without an ADR.
 
 ### SDK
 
-- `global.json` pins the SDK (`10.0.100`) with `"rollForward": "latestPatch"`. The build stays in the 10.0.1xx feature band and only takes newer patches.
+- `global.json` pins the SDK (`10.0.400`) with `"rollForward": "latestPatch"`. The build stays in the 10.0.4xx feature band and only takes newer patches.
 
 ### Directory.Build.props
 
