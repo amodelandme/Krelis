@@ -1,0 +1,21 @@
+{
+  "slopwatch": {
+    "SessionStart": null,
+    "PreInvocation": null,
+    "PostInvocation": null,
+    "Stop": null,
+    "PreToolUse": null,
+    "PostToolUse": [
+      {
+        "matcher": "^(write_file|edit_file)$",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 ./slopwatch.py",
+            "timeout": 30
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -25,11 +25,12 @@ Slopwatch is a Roslyn-based CLI (`Slopwatch.Cmd`, github.com/Aaronontheweb/dotne
 1. Install it as a local tool: `dotnet tool install --local Slopwatch.Cmd --version 0.5.0`.
 2. Run `dotnet slopwatch init` right after scaffolding, so the committed `.slopwatch/baseline.json` starts empty.
 3. In CI (GitHub Actions), run `dotnet tool restore` then `dotnet slopwatch analyze -d . --fail-on warning`. CI is the gate: it holds whichever agent or human wrote the change.
-4. Optional, for early feedback while editing: a `PostToolUse` hook on `Write|Edit` that runs `dotnet slopwatch analyze -d . --hook`. It checks only git-dirty files and exits 2 with the findings on stderr. Each agent needs its own hook:
-   - **Claude Code:** in `.claude/settings.json`. Exit 2 plus stderr reaches the model.
-   - **Codex:** in `.codex/hooks.json`, with `features.hooks` on, the project trusted and the hook approved through `/hooks`. Codex documents a JSON hook reply (`decision: "block"` or `additionalContext`), so confirm that it shows exit-2 stderr to the model before relying on it.
+4. Run `dotnet tool restore` in a fresh checkout. Both project hooks use `dotnet slopwatch analyze -d . --hook` to check Git changes after edits. The owner reviews and approves hooks in each client.
 
-   Either file changes agent configuration, so the owner sets it up, not the agent.
+   - **Codex** uses [`.codex/hooks.json`](../../../.codex/hooks.json) for `Edit|Write`. Check `/hooks` in a trusted project. Exit code 2 sends findings on stderr to the agent.
+   - **Antigravity CLI** reads `AGENTS.md` and `.agents/skills/` directly. Start `agy` at the repository root and inspect `/hooks` for [Slopwatch](../../hooks.json). After `write_file` or `edit_file` on a .cs, .csproj or .props file, the [Python 3 adapter](../../slopwatch.py) appends findings to the tool result. Antigravity ignores nonzero hook exits.
+
+   Shell edits can bypass both matchers. Run the full CI command before reporting a clean scan.
 
 ## When a finding appears
 
